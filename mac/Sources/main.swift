@@ -89,7 +89,8 @@ sigint.resume()
 
 /// Código de pareamento do Wi-Fi: o celular recebe pelo USB e apresenta no HELLO pela rede.
 func pairingToken() -> Data {
-    let defaults = UserDefaults(suiteName: "app.droiddock.mac")!
+    // Dentro do .app a suíte com o próprio bundle id vem nil; o .standard já é esse domínio.
+    let defaults = UserDefaults(suiteName: "app.droiddock.mac") ?? .standard
     if let t = defaults.data(forKey: "pairingToken"), t.count == 16 { return t }
     let t = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) }) // gerador seguro do sistema
     defaults.set(t, forKey: "pairingToken")
