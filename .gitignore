@@ -1,0 +1,19 @@
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+/.ignore
+
+# Configuração local de ferramentas
+/.claude/settings.local.json
+.DS_Store
+
+# Android: builds e caminho do SDK desta máquina
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.apk
+
+# Mac: builds do SwiftPM e o .app gerado
+/mac/.build/
+/mac/build/
