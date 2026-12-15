@@ -48,3 +48,7 @@ Voltar desconecta. O volume + mostra a latência. A tela virtual some 5 s depois
 - A tela virtual usa uma API privada do macOS (`CGVirtualDisplay`), isolada em `mac/Sources/VirtualDisplay`. Ela pode mudar numa atualização do macOS. O plano B é uma tela criada pelo BetterDisplay ou um plugue HDMI dummy.
 - No Wi-Fi, o pareamento impede que outro aparelho conecte ou controle o mouse, mas o vídeo não é criptografado: na mesma rede, alguém capturando o tráfego conseguiria ver a tela.
 - O formato das mensagens entre Mac e Android está em [protocol.md](protocol.md).
+
+## Licença
+
+MIT, veja [LICENSE](LICENSE).
