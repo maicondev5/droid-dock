@@ -1,6 +1,6 @@
 #!/bin/sh
 # Monta mac/build/DroidDock.app (ícone na barra de menu, sem Dock). Uso: ./build-app.sh
-# Assinatura ad hoc: a cada build novo o macOS pode pedir de novo Gravação de Tela e Acessibilidade.
+# Assina com o certificado local "DroidDock Local" (criado no 1º build) para as permissões ficarem entre builds.
 set -e
 cd "$(dirname "$0")"
 swift build -c release
@@ -28,5 +28,18 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
-codesign --force --sign - "$APP"
+# Certificado local fixo: com assinatura ad hoc cada build vira "outro app" para o macOS e perde
+# Gravação de Tela e Acessibilidade. Com o mesmo certificado as permissões ficam entre builds.
+IDENT="DroidDock Local"
+if ! security find-certificate -c "$IDENT" >/dev/null 2>&1; then
+    TMP=$(mktemp -d)
+    /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=$IDENT" \
+        -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" \
+        -keyout "$TMP/key.pem" -out "$TMP/cert.pem" 2>/dev/null
+    /usr/bin/openssl pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -out "$TMP/id.p12" -passout pass:droiddock
+    security import "$TMP/id.p12" -P droiddock -T /usr/bin/codesign >/dev/null
+    rm -rf "$TMP"
+    echo "certificado '$IDENT' criado no chaveiro (só para assinar o DroidDock nesta máquina)"
+fi
+codesign --force --sign "$IDENT" "$APP"
 echo "pronto: $(pwd)/$APP"

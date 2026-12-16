@@ -9,6 +9,8 @@ final class StreamSession {
     /// Último frame capturado: reenviado como keyframe quando o Android pede e a tela está parada.
     /// ponytail: segura 1 dos 3 buffers do ScreenCaptureKit; liberar se a captura engasgar.
     private var last: CVPixelBuffer?
+    /// Conta os frames capturados, para a repetição saber se veio um mais novo.
+    private var generation = 0
 
     init(displayID: CGDirectDisplayID, width: Int, height: Int, bitrate: Int, queue: DispatchQueue,
          onFrame: @escaping (Data, Bool, UInt64) -> Void) async throws {
@@ -17,8 +19,18 @@ final class StreamSession {
         encoder.onFrame = onFrame
         let encoder = encoder
         capture.onFrame = { [weak self] pixels, pts in
-            self?.last = pixels
+            guard let self else { return }
+            last = pixels
+            generation += 1
             encoder.encode(pixels, pts: pts)
+            // Decoders como o da MediaTek (Redmi Note 12) seguram o último frame até chegar o próximo:
+            // com a tela quase parada (ex.: digitando) a letra só aparecia na mudança seguinte.
+            // Repetir o frame uma vez, quando a tela para, empurra ele para fora; repetido sai quase vazio.
+            let g = generation
+            queue.asyncAfter(deadline: .now() + .milliseconds(34)) { [weak self] in
+                guard let self, generation == g, let last else { return }
+                encoder.encode(last, pts: CMClockGetTime(CMClockGetHostTimeClock()))
+            }
         }
         try await capture.start(displayID: displayID, width: width, height: height, queue: queue)
     }
