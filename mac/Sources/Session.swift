@@ -27,7 +27,7 @@ final class StreamSession {
             // com a tela quase parada (ex.: digitando) a letra só aparecia na mudança seguinte.
             // Repetir o frame uma vez, quando a tela para, empurra ele para fora; repetido sai quase vazio.
             let g = generation
-            queue.asyncAfter(deadline: .now() + .milliseconds(34)) { [weak self] in
+            queue.asyncAfter(deadline: .now() + .milliseconds(17)) { [weak self] in
                 guard let self, generation == g, let last else { return }
                 encoder.encode(last, pts: CMClockGetTime(CMClockGetHostTimeClock()))
             }
